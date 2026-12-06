@@ -79,8 +79,13 @@ def test_reordered_sum_uses_a_vector_accumulator():
 
 @pytest.mark.parametrize("extra", [[], REASSOC], ids=["in-order", "reordered"])
 def test_normalise_pass_is_one_reciprocal_then_vector_multiply(extra):
-    # ADR 0004 blamed a per-element scalar divide; there is one reciprocal
-    # per call (plus a scalar-tail copy) and a vmulps loop in both builds.
+    # ADR 0004 blamed a per-element divide. Both builds compute the
+    # reciprocal outside the vector loops (GCC versions differ in how many
+    # copies of that scalar divide they emit on separate paths) and
+    # normalise with a vmulps loop; there is no vector divide at all.
     asm = _function_asm(extra)
     assert re.search(r"vmulps\s.*ymm", asm)
-    assert len(re.findall(r"vdivss", asm)) <= 2
+    assert not re.search(r"vdivps", asm)
+    for label, lines in _blocks(asm).items():
+        if any("ymm" in line for line in lines):
+            assert not any(line.startswith("vdivss") for line in lines), label
