@@ -1,14 +1,17 @@
 # FlashSpec-ASM: Hand-writing an AVX2 Kernel for Speculative Decoding
 
-*Status: complete — all phases shipped. This draft is ready for Medium publication.*
+*Status: draft, not published. The C-baseline and benchmark sections below predate
+the 0.1.3 correction ([ADR 0006](adr/0006-corrected-baseline-analysis.md)) and must be
+rewritten before publication: the speedup over C comes from reordering the float sum,
+not from the two weaknesses described here.*
 
 ---
 
 ## Why I built this
 
-[FlashSpec](https://pypi.org/project/flashspec/) is an adaptive speculative decoding
-engine I shipped earlier this year. It uses a bandit-based draft selector and a Triton
-kernel for GPU-side token verification. The GPU path is fast. The CPU fallback path
+[FlashSpec](https://pypi.org/project/flashspec/) is a lossless speculative decoding
+library for Hugging Face models that I maintain. It has a Triton kernel for GPU-side
+token verification. The GPU path is fast. The CPU fallback path
 is not something I'd thought hard about.
 
 This project is the CPU fallback path, taken seriously. Not because I needed to — the

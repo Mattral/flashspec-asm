@@ -54,14 +54,14 @@ ADR to be written once integration PR is opened against flashspec.
 
 | Phase | Description | Status |
 |---|---|---|
-| 0 | Profile verification step; identify hot-path op | ✅ Done — `residual_dist` at 92.5% avg |
+| 0 | Profile verification step; identify hot-path op | ✅ Done — scope qualified in ADR 0006 (the profiled step included `exp()` over all draft positions) |
 | 1 | NumPy/PyTorch reference + property-based test suite | ✅ Done — 34 tests, all green |
 | 2 | Naive C baseline (`-O3 -march=native`), benchmarked | ✅ Done — numbers in `bench/results/phase2_*.txt` |
 | 3 | Hand-written AVX2 NASM kernel | ✅ Done — bug found & fixed; 13/13 correctness cases |
 | 4 | C shim + Python bindings (`ctypes`/`cffi`) | ✅ Done — dispatch wired, ABI version check |
-| 5 | Cycle-level benchmark (C vs ASM) | ✅ Done — 4.85× over C at V=32k; see `bench/results/phase5_*.txt` |
+| 5 | Cycle-level benchmark (C vs ASM) | ✅ Done; redone in 0.1.3 with a reordered-sum C baseline (README tables, ADR 0006) |
 | 6 | ADRs, README, writeup | ✅ Done — 4 ADRs, writeup ready for publication |
-| 7 | Integration PR into `flashspec` as optional dep | 🔄 In progress — patch + ADR ready |
+| 7 | Integration into `flashspec` as optional dep | ✅ Done — `flashspec[asm]`, selected at import with ABI and AVX2 checks |
 | 8 | Stretch: CPUID dispatch for AVX-512 or ARM NEON | ⬜ Post-v1 |
 
 ## Phase 0 finding
@@ -84,6 +84,10 @@ clamped = max(0, diff)        (vmaxps)
 denom   = sum(clamped)        (horizontal reduce)
 out     = clamped / denom     (vdivps or rcp + vmulps)
 ```
+
+*Correction (0.1.3, ADR 0006): the profiled `residual_distribution` step also
+computed `exp()` over every draft position, which the kernel does not replace,
+so the 92.5% overstates the kernel's share.*
 
 This is dominated by the vocab-size loop (V=32000–128256), making it an ideal
 candidate for AVX2 vectorisation with 8-wide float32 ymm registers.
