@@ -90,9 +90,35 @@ lanes. All three are called from C, in interleaved rounds.
 Measured 2026-12-06 on Intel(R) Core(TM) Ultra 5 226V under a hypervisor (8 logical CPUs), cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, NASM version 2.16.01, commit `5879f49`, C driver pinned to logical CPU 0. Times are medians of 101 interleaved rounds. Source: [`bench/results/2026-12-06-wsl2-core-ultra-5-226v.json`](https://github.com/Mattral/flashspec-asm/blob/main/bench/results/2026-12-06-wsl2-core-ultra-5-226v.json).
 <!-- bench:end -->
 
-The assembly is several times faster than the C as written and about level with
-the reordered C. Hand-written assembly does not beat the compiler here; it does
-by hand what the compiler is not allowed to do by default.
+The assembly beats the C as written at every size, by the most where the data
+fits in cache, and is about level with the reordered C. Hand-written assembly
+does not beat the compiler here; it does by hand what the compiler is not
+allowed to do by default.
+
+The same tables from a GitHub-hosted runner with a different CPU and compiler,
+written by the CI benchmark job:
+
+<!-- bench:begin source=bench/results/2026-12-06-github-actions-xeon-8573c.json tables=kernel,entry -->
+| vocabulary size | C as written | C, reordered sum | AVX2 assembly | assembly vs C as written | assembly vs reordered C |
+|---|---|---|---|---|---|
+| 1,024 | 0.727 µs | 0.139 µs | 0.137 µs | 5.31× | 1.01× |
+| 4,096 | 3.02 µs | 0.559 µs | 0.560 µs | 5.39× | 0.997× |
+| 32,000 (Llama 2) | 25.3 µs | 6.85 µs | 6.87 µs | 3.69× | 0.997× |
+| 128,256 (Llama 3) | 103 µs | 27.0 µs | 27.0 µs | 3.80× | 1.00× |
+| 151,936 (Qwen 2.5) | 122 µs | 32.1 µs | 32.2 µs | 3.79× | 0.997× |
+| 262,144 (Gemma 3) | 219 µs | 122 µs | 121 µs | 1.81× | 1.01× |
+
+| vocabulary size | kernel alone | entry point in 0.1.2 | entry point now |
+|---|---|---|---|
+| 1,024 | 0.137 µs | 2.49 µs | 0.138 µs |
+| 4,096 | 0.560 µs | 3.13 µs | 0.561 µs |
+| 32,000 (Llama 2) | 6.87 µs | 9.45 µs | 6.87 µs |
+| 128,256 (Llama 3) | 27.0 µs | 29.7 µs | 27.0 µs |
+| 151,936 (Qwen 2.5) | 32.2 µs | 35.7 µs | 32.1 µs |
+| 262,144 (Gemma 3) | 121 µs | 125 µs | 121 µs |
+
+Measured 2026-12-06 on INTEL(R) XEON(R) PLATINUM 8573C under a hypervisor (4 logical CPUs), cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, NASM version 3.01, commit `e627865`, C driver pinned to logical CPU 0. Times are medians of 101 interleaved rounds. Source: [`bench/results/2026-12-06-github-actions-xeon-8573c.json`](https://github.com/Mattral/flashspec-asm/blob/main/bench/results/2026-12-06-github-actions-xeon-8573c.json).
+<!-- bench:end -->
 
 ### Why the C as written is slow: the order of a float sum
 

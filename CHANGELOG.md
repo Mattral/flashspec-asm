@@ -38,7 +38,9 @@ and the AVX2 kernel are unchanged.
 - `tests/test_baseline_codegen.py`: checks the compiler code shapes the README
   describes, with GCC at `-march=x86-64-v3`.
 - Tests for offset views into larger buffers and repeated dispatch calls.
-- README: install and usage section, accuracy table, results from Python.
+- README: install and usage section, accuracy table, results from Python, and
+  results from two machines (a WSL2 laptop and a GitHub-hosted runner), each
+  generated from its stored file.
 
 ### Removed
 - `bench/bench_harness.py`, which could not reproduce the table it was cited

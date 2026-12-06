@@ -67,9 +67,16 @@ def test_no_unrounded_numbers_in_generated_tables():
 
 
 @pytest.mark.parametrize("source", _sources())
-def test_claim_assembly_is_several_times_faster_than_c_as_written(source):
+def test_claim_assembly_beats_c_as_written_at_every_size(source):
     for V, row in _kernels(source).items():
-        assert row["c_strict"]["median_ns"] / row["asm_avx2"]["median_ns"] >= 2.0, V
+        assert row["c_strict"]["median_ns"] / row["asm_avx2"]["median_ns"] >= 1.25, V
+
+
+@pytest.mark.parametrize("source", _sources())
+def test_claim_lead_over_c_as_written_is_largest_in_cache(source):
+    rows = _kernels(source)
+    lead = {V: r["c_strict"]["median_ns"] / r["asm_avx2"]["median_ns"] for V, r in rows.items()}
+    assert max(lead, key=lead.get) < max(rows)
 
 
 @pytest.mark.parametrize("source", _sources())
