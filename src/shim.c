@@ -66,19 +66,38 @@ void residual_dist_c(
 }
 
 /* -------------------------------------------------------------------------
- * Phase 4: dispatch wrapper (populated after Phase 3 ships)
+ * Phase 4: dispatch wrapper
  *
  * Calls the AVX2 kernel if supported, falls back to residual_dist_c.
  * Stack is guaranteed 16-byte aligned by the SysV ABI at the call site;
  * the shim does not need to realign before calling the ASM kernel.
+ *
+ * The CPU feature check runs once and is cached. Up to 0.1.2 it ran on
+ * every call: three CPUID instructions and an XGETBV. Under a hypervisor
+ * (WSL2, cloud VMs, CI runners) CPUID traps to the hypervisor, and the
+ * check cost more than the kernel itself at small vocabulary sizes.
+ * The result cannot change while the process runs, so caching is exact.
+ * Relaxed atomics: concurrent first calls may each run the check once,
+ * all store the same value, and no thread reads a torn or racy int.
  * ------------------------------------------------------------------------- */
+static int avx2_dispatch = -1;   /* -1 unknown, 0 C fallback, 1 AVX2 */
+
+static int use_avx2(void) {
+    int state = __atomic_load_n(&avx2_dispatch, __ATOMIC_RELAXED);
+    if (state < 0) {
+        state = cpu_supports_avx2() ? 1 : 0;
+        __atomic_store_n(&avx2_dispatch, state, __ATOMIC_RELAXED);
+    }
+    return state;
+}
+
 void residual_dist(
     const float* restrict p,
     const float* restrict q,
     float*       restrict out,
     int64_t      V
 ) {
-    if (cpu_supports_avx2()) {
+    if (use_avx2()) {
         residual_dist_avx2(p, q, out, V);
     } else {
         residual_dist_c(p, q, out, V);
