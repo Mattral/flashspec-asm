@@ -1,0 +1,474 @@
+{
+  "schema": 1,
+  "date": "2026-12-06",
+  "label": "wsl2-core-ultra-5-226v",
+  "sizes": [
+    1024,
+    4096,
+    32000,
+    128256,
+    151936,
+    262144
+  ],
+  "size_notes": {
+    "32000": "Llama 2",
+    "128256": "Llama 3",
+    "151936": "Qwen 2.5",
+    "262144": "Gemma 3"
+  },
+  "platform": {
+    "cpu": {
+      "logical_cpus": 8,
+      "model": "Intel(R) Core(TM) Ultra 5 226V",
+      "avx2": true,
+      "avx512f": false,
+      "hypervisor": true
+    },
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "python": "3.12.3",
+    "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "nasm": "NASM version 2.16.01",
+    "c_strict_flags": "-O3 -march=native -mtune=native",
+    "c_reassoc_flags": "-O3 -march=native -mtune=native -fassociative-math -fno-signed-zeros -fno-trapping-math",
+    "pinned_cpu": 0,
+    "commit": "5879f49421006657c01794870f8ff7d93bd29650",
+    "worktree_dirty": false
+  },
+  "published_version": "0.1.2",
+  "kernels": [
+    {
+      "impl": "c_strict",
+      "V": 1024,
+      "rounds": 101,
+      "calls_per_sample": 217,
+      "median_ns": 907.825,
+      "p10_ns": 871.636,
+      "p90_ns": 1048.028,
+      "max_abs_err_vs_f64": 8.959072e-10,
+      "sum_minus_one": 1.482334e-08
+    },
+    {
+      "impl": "c_reassoc",
+      "V": 1024,
+      "rounds": 101,
+      "calls_per_sample": 217,
+      "median_ns": 198.853,
+      "p10_ns": 196.124,
+      "p90_ns": 211.401,
+      "max_abs_err_vs_f64": 8.959072e-10,
+      "sum_minus_one": 1.482334e-08
+    },
+    {
+      "impl": "asm_avx2",
+      "V": 1024,
+      "rounds": 101,
+      "calls_per_sample": 217,
+      "median_ns": 184.889,
+      "p10_ns": 177.465,
+      "p90_ns": 213.198,
+      "max_abs_err_vs_f64": 1.693029e-09,
+      "sum_minus_one": -5.123536e-08
+    },
+    {
+      "impl": "dispatch",
+      "V": 1024,
+      "rounds": 101,
+      "calls_per_sample": 217,
+      "median_ns": 185.309,
+      "p10_ns": 177.959,
+      "p90_ns": 213.553,
+      "max_abs_err_vs_f64": 1.693029e-09,
+      "sum_minus_one": -5.123536e-08
+    },
+    {
+      "impl": "dispatch_published",
+      "V": 1024,
+      "rounds": 101,
+      "calls_per_sample": 217,
+      "median_ns": 3779.124,
+      "p10_ns": 3570.871,
+      "p90_ns": 4839.94,
+      "max_abs_err_vs_f64": 1.693029e-09,
+      "sum_minus_one": -5.123536e-08
+    },
+    {
+      "impl": "c_strict",
+      "V": 4096,
+      "rounds": 101,
+      "calls_per_sample": 59,
+      "median_ns": 3275.305,
+      "p10_ns": 3261.254,
+      "p90_ns": 3768.017,
+      "max_abs_err_vs_f64": 8.578593e-09,
+      "sum_minus_one": -1.040892e-06
+    },
+    {
+      "impl": "c_reassoc",
+      "V": 4096,
+      "rounds": 101,
+      "calls_per_sample": 59,
+      "median_ns": 916.508,
+      "p10_ns": 912.644,
+      "p90_ns": 1044.034,
+      "max_abs_err_vs_f64": 4.470499e-10,
+      "sum_minus_one": -3.29316e-08
+    },
+    {
+      "impl": "asm_avx2",
+      "V": 4096,
+      "rounds": 101,
+      "calls_per_sample": 59,
+      "median_ns": 979.678,
+      "p10_ns": 948.78,
+      "p90_ns": 1172.627,
+      "max_abs_err_vs_f64": 1.24934e-09,
+      "sum_minus_one": -1.583972e-07
+    },
+    {
+      "impl": "dispatch",
+      "V": 4096,
+      "rounds": 101,
+      "calls_per_sample": 59,
+      "median_ns": 978.119,
+      "p10_ns": 950.153,
+      "p90_ns": 1021.373,
+      "max_abs_err_vs_f64": 1.24934e-09,
+      "sum_minus_one": -1.583972e-07
+    },
+    {
+      "impl": "dispatch_published",
+      "V": 4096,
+      "rounds": 101,
+      "calls_per_sample": 59,
+      "median_ns": 4253.254,
+      "p10_ns": 4188.576,
+      "p90_ns": 4826.39,
+      "max_abs_err_vs_f64": 1.24934e-09,
+      "sum_minus_one": -1.583972e-07
+    },
+    {
+      "impl": "c_strict",
+      "V": 32000,
+      "rounds": 101,
+      "calls_per_sample": 8,
+      "median_ns": 25952.5,
+      "p10_ns": 25941.875,
+      "p90_ns": 28161.125,
+      "max_abs_err_vs_f64": 3.202526e-09,
+      "sum_minus_one": 1.007185e-06
+    },
+    {
+      "impl": "c_reassoc",
+      "V": 32000,
+      "rounds": 101,
+      "calls_per_sample": 8,
+      "median_ns": 7373.625,
+      "p10_ns": 7024.875,
+      "p90_ns": 8691.625,
+      "max_abs_err_vs_f64": 2.152578e-09,
+      "sum_minus_one": -7.314051e-07
+    },
+    {
+      "impl": "asm_avx2",
+      "V": 32000,
+      "rounds": 101,
+      "calls_per_sample": 8,
+      "median_ns": 7755.375,
+      "p10_ns": 7460.125,
+      "p90_ns": 8771.0,
+      "max_abs_err_vs_f64": 2.152578e-09,
+      "sum_minus_one": -7.314051e-07
+    },
+    {
+      "impl": "dispatch",
+      "V": 32000,
+      "rounds": 101,
+      "calls_per_sample": 8,
+      "median_ns": 7669.75,
+      "p10_ns": 7470.0,
+      "p90_ns": 8454.125,
+      "max_abs_err_vs_f64": 2.152578e-09,
+      "sum_minus_one": -7.314051e-07
+    },
+    {
+      "impl": "dispatch_published",
+      "V": 32000,
+      "rounds": 101,
+      "calls_per_sample": 8,
+      "median_ns": 11032.875,
+      "p10_ns": 10706.375,
+      "p90_ns": 14334.75,
+      "max_abs_err_vs_f64": 2.152578e-09,
+      "sum_minus_one": -7.314051e-07
+    },
+    {
+      "impl": "c_strict",
+      "V": 128256,
+      "rounds": 101,
+      "calls_per_sample": 2,
+      "median_ns": 104227.0,
+      "p10_ns": 104110.5,
+      "p90_ns": 133154.5,
+      "max_abs_err_vs_f64": 1.134108e-09,
+      "sum_minus_one": -2.58744e-06
+    },
+    {
+      "impl": "c_reassoc",
+      "V": 128256,
+      "rounds": 101,
+      "calls_per_sample": 2,
+      "median_ns": 29823.5,
+      "p10_ns": 28537.5,
+      "p90_ns": 42528.5,
+      "max_abs_err_vs_f64": 1.236996e-10,
+      "sum_minus_one": -2.970167e-07
+    },
+    {
+      "impl": "asm_avx2",
+      "V": 128256,
+      "rounds": 101,
+      "calls_per_sample": 2,
+      "median_ns": 30859.0,
+      "p10_ns": 29425.5,
+      "p90_ns": 41188.5,
+      "max_abs_err_vs_f64": 8.116216e-11,
+      "sum_minus_one": -1.73082e-07
+    },
+    {
+      "impl": "dispatch",
+      "V": 128256,
+      "rounds": 101,
+      "calls_per_sample": 2,
+      "median_ns": 30863.0,
+      "p10_ns": 29426.0,
+      "p90_ns": 41713.5,
+      "max_abs_err_vs_f64": 8.116216e-11,
+      "sum_minus_one": -1.73082e-07
+    },
+    {
+      "impl": "dispatch_published",
+      "V": 128256,
+      "rounds": 101,
+      "calls_per_sample": 2,
+      "median_ns": 34706.5,
+      "p10_ns": 32966.5,
+      "p90_ns": 49146.0,
+      "max_abs_err_vs_f64": 8.116216e-11,
+      "sum_minus_one": -1.73082e-07
+    },
+    {
+      "impl": "c_strict",
+      "V": 151936,
+      "rounds": 101,
+      "calls_per_sample": 2,
+      "median_ns": 126029.5,
+      "p10_ns": 123417.5,
+      "p90_ns": 148677.5,
+      "max_abs_err_vs_f64": 3.384091e-09,
+      "sum_minus_one": -8.152417e-06
+    },
+    {
+      "impl": "c_reassoc",
+      "V": 151936,
+      "rounds": 101,
+      "calls_per_sample": 2,
+      "median_ns": 39480.5,
+      "p10_ns": 34313.0,
+      "p90_ns": 49724.0,
+      "max_abs_err_vs_f64": 6.625401e-11,
+      "sum_minus_one": -1.296666e-07
+    },
+    {
+      "impl": "asm_avx2",
+      "V": 151936,
+      "rounds": 101,
+      "calls_per_sample": 2,
+      "median_ns": 39004.0,
+      "p10_ns": 35775.5,
+      "p90_ns": 52771.5,
+      "max_abs_err_vs_f64": 1.107449e-10,
+      "sum_minus_one": -2.543141e-07
+    },
+    {
+      "impl": "dispatch",
+      "V": 151936,
+      "rounds": 101,
+      "calls_per_sample": 2,
+      "median_ns": 38613.5,
+      "p10_ns": 35777.5,
+      "p90_ns": 47332.0,
+      "max_abs_err_vs_f64": 1.107449e-10,
+      "sum_minus_one": -2.543141e-07
+    },
+    {
+      "impl": "dispatch_published",
+      "V": 151936,
+      "rounds": 101,
+      "calls_per_sample": 2,
+      "median_ns": 43823.0,
+      "p10_ns": 39835.0,
+      "p90_ns": 55214.0,
+      "max_abs_err_vs_f64": 1.107449e-10,
+      "sum_minus_one": -2.543141e-07
+    },
+    {
+      "impl": "c_strict",
+      "V": 262144,
+      "rounds": 101,
+      "calls_per_sample": 1,
+      "median_ns": 215150.0,
+      "p10_ns": 214593.0,
+      "p90_ns": 267915.0,
+      "max_abs_err_vs_f64": 4.15651e-09,
+      "sum_minus_one": 1.085159e-05
+    },
+    {
+      "impl": "c_reassoc",
+      "V": 262144,
+      "rounds": 101,
+      "calls_per_sample": 1,
+      "median_ns": 66712.0,
+      "p10_ns": 64455.0,
+      "p90_ns": 95029.0,
+      "max_abs_err_vs_f64": 3.43908e-10,
+      "sum_minus_one": 8.616982e-07
+    },
+    {
+      "impl": "asm_avx2",
+      "V": 262144,
+      "rounds": 101,
+      "calls_per_sample": 1,
+      "median_ns": 67696.0,
+      "p10_ns": 66018.0,
+      "p90_ns": 88717.0,
+      "max_abs_err_vs_f64": 3.43908e-10,
+      "sum_minus_one": 8.616982e-07
+    },
+    {
+      "impl": "dispatch",
+      "V": 262144,
+      "rounds": 101,
+      "calls_per_sample": 1,
+      "median_ns": 67066.0,
+      "p10_ns": 66023.0,
+      "p90_ns": 99820.0,
+      "max_abs_err_vs_f64": 3.43908e-10,
+      "sum_minus_one": 8.616982e-07
+    },
+    {
+      "impl": "dispatch_published",
+      "V": 262144,
+      "rounds": 101,
+      "calls_per_sample": 1,
+      "median_ns": 74050.0,
+      "p10_ns": 70453.0,
+      "p90_ns": 104960.0,
+      "max_abs_err_vs_f64": 3.43908e-10,
+      "sum_minus_one": 8.616982e-07
+    }
+  ],
+  "python_callers": [
+    {
+      "impl": "numpy",
+      "V": 1024,
+      "median_ns": 3619.0
+    },
+    {
+      "impl": "asm_via_ctypes",
+      "V": 1024,
+      "median_ns": 5665.0
+    },
+    {
+      "impl": "torch",
+      "V": 1024,
+      "median_ns": 8141.0,
+      "torch_threads": 8,
+      "torch_version": "2.15.0+cpu"
+    },
+    {
+      "impl": "numpy",
+      "V": 4096,
+      "median_ns": 8096.0
+    },
+    {
+      "impl": "asm_via_ctypes",
+      "V": 4096,
+      "median_ns": 6441.0
+    },
+    {
+      "impl": "torch",
+      "V": 4096,
+      "median_ns": 10600.0,
+      "torch_threads": 8,
+      "torch_version": "2.15.0+cpu"
+    },
+    {
+      "impl": "numpy",
+      "V": 32000,
+      "median_ns": 42113.0
+    },
+    {
+      "impl": "asm_via_ctypes",
+      "V": 32000,
+      "median_ns": 12471.0
+    },
+    {
+      "impl": "torch",
+      "V": 32000,
+      "median_ns": 18782.0,
+      "torch_threads": 8,
+      "torch_version": "2.15.0+cpu"
+    },
+    {
+      "impl": "numpy",
+      "V": 128256,
+      "median_ns": 91257.0
+    },
+    {
+      "impl": "asm_via_ctypes",
+      "V": 128256,
+      "median_ns": 43555.0
+    },
+    {
+      "impl": "torch",
+      "V": 128256,
+      "median_ns": 56877.0,
+      "torch_threads": 8,
+      "torch_version": "2.15.0+cpu"
+    },
+    {
+      "impl": "numpy",
+      "V": 151936,
+      "median_ns": 102422.0
+    },
+    {
+      "impl": "asm_via_ctypes",
+      "V": 151936,
+      "median_ns": 61270.0
+    },
+    {
+      "impl": "torch",
+      "V": 151936,
+      "median_ns": 57377.0,
+      "torch_threads": 8,
+      "torch_version": "2.15.0+cpu"
+    },
+    {
+      "impl": "numpy",
+      "V": 262144,
+      "median_ns": 256047.0
+    },
+    {
+      "impl": "asm_via_ctypes",
+      "V": 262144,
+      "median_ns": 155020.0
+    },
+    {
+      "impl": "torch",
+      "V": 262144,
+      "median_ns": 71291.0,
+      "torch_threads": 8,
+      "torch_version": "2.15.0+cpu"
+    }
+  ]
+}
