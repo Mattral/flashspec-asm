@@ -1,6 +1,6 @@
 # ADR 0001 — Kernel Selection
 
-**Status:** Accepted  
+**Status:** Accepted; profiling scope qualified by [ADR 0006](0006-corrected-baseline-analysis.md) (0.1.3)  
 **Phase:** 0 (Profile) → 1 (Reference)
 
 ---

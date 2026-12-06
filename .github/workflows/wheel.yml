@@ -57,7 +57,10 @@ jobs:
   test:
     name: Clean-venv install test (Python ${{ matrix.python }})
     needs: build
-    runs-on: ubuntu-latest
+    # ubuntu-latest moved to 26.04, where setup-python has no 3.9 build.
+    # 24.04 still has every Python in the matrix, including the oldest
+    # one the package supports (requires-python >= 3.9).
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:

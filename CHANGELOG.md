@@ -4,6 +4,48 @@ All notable changes to `flashspec-asm-kernel` are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-06
+
+Performance fixes in the entry point and the bindings, and a corrected
+benchmark story. The C ABI (`FLASHSPEC_ASM_ABI_VERSION = 1`), the Python API
+and the AVX2 kernel are unchanged.
+
+### Fixed
+- **`residual_dist()` re-ran the CPU feature check on every call.** Three
+  `CPUID` instructions and an `XGETBV` per call; under a hypervisor `CPUID`
+  traps, and at small vocabulary sizes the check cost more than the kernel.
+  The decision is now made once and cached (relaxed atomics, so concurrent
+  first calls are safe). The README's entry-point table times 0.1.2 against
+  this release.
+- **Python call overhead.** The bindings built three `ctypes.POINTER` objects
+  per call; they now pass buffer addresses directly (`c_void_p`). Argument
+  validation and its `ValueError` contract are unchanged.
+- **The README credited the speedup over C to the wrong cause.** The C loop is
+  slow because its float sum must be evaluated in order (8 dependent scalar
+  `vaddss` per iteration); the kernel reorders the sum across lanes. The same C
+  compiled with `-fassociative-math -fno-signed-zeros -fno-trapping-math` is
+  about as fast as the kernel. ADR 0006 records the correction; ADR 0001 and
+  ADR 0004 are marked as superseded in part.
+
+### Added
+- `bench/bench_kernels.c` and `bench/run_bench.py`: a C benchmark driver with
+  interleaved rounds, a reordered-sum C baseline, the public entry point, an
+  optional published release (`--published VERSION`), errors against a
+  float64 reference, and stored JSON results with platform and commit.
+- `scripts/render_bench.py`: generates the README's benchmark tables from a
+  stored result; `tests/test_readme_bench.py` fails when they are stale or when
+  the README's sentences about them no longer hold in the data.
+- `tests/test_baseline_codegen.py`: checks the compiler code shapes the README
+  describes, with GCC at `-march=x86-64-v3`.
+- Tests for offset views into larger buffers and repeated dispatch calls.
+- README: install and usage section, accuracy table, results from Python, and
+  results from two machines (a WSL2 laptop and a GitHub-hosted runner), each
+  generated from its stored file.
+
+### Removed
+- `bench/bench_harness.py`, which could not reproduce the table it was cited
+  for. The old result files stay in `bench/results/` as history.
+
 ## [0.1.2] - 2026-10-15
 
 Argument validation in the Python bindings. The C ABI

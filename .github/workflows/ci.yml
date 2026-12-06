@@ -81,20 +81,20 @@ jobs:
 
       - name: Install Python dependencies
         run: |
-          pip install flashspec numpy
+          pip install numpy
           pip install torch --extra-index-url https://download.pytorch.org/whl/cpu
 
-      - name: Build shared object (-march=native benchmark build, never shipped)
-        run: make bench-native
+      - name: Build library and benchmark objects (benchmark objects are never shipped)
+        run: make all bench-build
 
-      - name: Run benchmark harness
-        run: python bench/bench_harness.py --output bench/results/
+      - name: Run benchmark (C driver pinned to CPU 0, then Python callers)
+        run: python bench/run_bench.py --label github-actions --published 0.1.2 --out bench-out/github-actions.json
 
       - name: Upload benchmark results
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-results
-          path: bench/results/
+          path: bench-out/
 
   # Release wheel: manylinux container build, auditwheel repair, ISA check,
   # and install tests in clean venvs. Runs on every PR, not just on main.

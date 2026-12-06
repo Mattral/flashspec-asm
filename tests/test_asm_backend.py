@@ -190,3 +190,32 @@ def test_valid_out_buffer_written_in_place(impl):
     out = np.full(257, np.nan, dtype=np.float32)
     assert impl(p, q, out) is out
     np.testing.assert_allclose(out, _reference(p, q), atol=ATOL, rtol=RTOL)
+
+
+@pytest.mark.parametrize("impl", IMPLS)
+@pytest.mark.parametrize("offset", [1, 3, 8])
+def test_offset_views_use_their_own_first_element(impl, offset):
+    # The bindings pass raw addresses. A contiguous view that starts inside a
+    # larger buffer must be read and written from its own first element, and
+    # the surrounding elements must stay untouched.
+    V = 1000
+    p, q = _pmfs(V, seed=offset)
+    big_p = np.zeros(V + 2 * offset, dtype=np.float32)
+    big_q = np.zeros_like(big_p)
+    big_out = np.full_like(big_p, -7.0)
+    big_p[offset:offset + V] = p
+    big_q[offset:offset + V] = q
+    out_view = big_out[offset:offset + V]
+    impl(big_p[offset:offset + V], big_q[offset:offset + V], out_view)
+    np.testing.assert_allclose(out_view, _reference(p, q), atol=ATOL, rtol=RTOL)
+    assert np.all(big_out[:offset] == -7.0)
+    assert np.all(big_out[offset + V:] == -7.0)
+
+
+def test_repeated_dispatch_calls_agree():
+    # The dispatcher caches its CPU feature check after the first call; later
+    # calls must keep choosing the same implementation and give the same bits.
+    p, q = _pmfs(4099, seed=11)
+    first = asm.residual_dist(p, q)
+    for _ in range(5):
+        np.testing.assert_array_equal(asm.residual_dist(p, q), first)

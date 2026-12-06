@@ -1,6 +1,6 @@
 # ADR 0004 — C Baseline Analysis and Phase 3 Target
 
-**Status:** Accepted  
+**Status:** Accepted; the "two weaknesses" analysis is superseded by [ADR 0006](0006-corrected-baseline-analysis.md) (0.1.3)  
 **Phase:** 2 (C Baseline) → 3 (ASM Kernel)
 
 ---
