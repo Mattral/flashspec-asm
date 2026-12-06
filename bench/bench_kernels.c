@@ -20,7 +20,10 @@
  * JSON object per (implementation, V) on stdout; bench/run_bench.py adds the
  * platform record and stores the file.
  *
- * Usage: bench_kernels <strict.so> <reassoc.so> <rounds> <V> [<V> ...]
+ * Usage: bench_kernels <strict.so> <reassoc.so> <published.so | -> <rounds> <V> [<V> ...]
+ *
+ * <published.so> is an optional library from a released wheel; its public
+ * dispatcher is timed as "dispatch_published" for before/after comparison.
  */
 #define _GNU_SOURCE
 #include <dlfcn.h>
@@ -83,14 +86,19 @@ static kernel_fn load(void *handle, const char *symbol) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 5) {
-        fprintf(stderr, "usage: %s strict.so reassoc.so rounds V [V ...]\n", argv[0]);
+    if (argc < 6) {
+        fprintf(stderr, "usage: %s strict.so reassoc.so published.so|- rounds V [V ...]\n", argv[0]);
         return 2;
     }
     void *strict = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
     void *reassoc = dlopen(argv[2], RTLD_NOW | RTLD_LOCAL);
     if (!strict || !reassoc) { fprintf(stderr, "dlopen: %s\n", dlerror()); return 2; }
-    int rounds = atoi(argv[3]);
+    void *published = NULL;
+    if (strcmp(argv[3], "-") != 0) {
+        published = dlopen(argv[3], RTLD_NOW | RTLD_LOCAL);
+        if (!published) { fprintf(stderr, "dlopen: %s\n", dlerror()); return 2; }
+    }
+    int rounds = atoi(argv[4]);
 
     struct impl impls[] = {
         {"c_strict", load(strict, "residual_dist_c"), NULL},
@@ -98,10 +106,13 @@ int main(int argc, char **argv) {
         {"asm_avx2", load(strict, "residual_dist_avx2"), NULL},
         /* The public entry point: CPU feature dispatch, then the kernel. */
         {"dispatch", load(strict, "residual_dist"), NULL},
+        {"dispatch_published", NULL, NULL},
     };
-    const int n_impl = (int)(sizeof impls / sizeof impls[0]);
+    int n_impl = (int)(sizeof impls / sizeof impls[0]);
+    if (published) impls[n_impl - 1].fn = load(published, "residual_dist");
+    else n_impl -= 1;
 
-    for (int a = 4; a < argc; ++a) {
+    for (int a = 5; a < argc; ++a) {
         int64_t V = atoll(argv[a]);
         size_t bytes = sizeof(float) * (size_t)V + 64;
         float *p = aligned_alloc(64, bytes), *q = aligned_alloc(64, bytes);

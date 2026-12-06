@@ -17,6 +17,7 @@ Usage::
 
     make bench                          # builds, then runs with defaults
     python bench/run_bench.py --label ci-ubuntu --cpu 0 --rounds 101
+    python bench/run_bench.py --published 0.1.2   # also time the 0.1.2 dispatcher
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ import statistics
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -97,18 +99,40 @@ def platform_record(cpu: int | None) -> dict[str, Any]:
     }
 
 
-def run_c_driver(rounds: int, cpu: int | None) -> list[dict[str, Any]]:
+def run_c_driver(rounds: int, cpu: int | None, published: Path | None) -> list[dict[str, Any]]:
     """Run bench_kernels and parse its JSON lines."""
     cmd = [
         str(BENCH_DIR / "bench_kernels"),
         str(BENCH_DIR / "strict.so"),
         str(BENCH_DIR / "reassoc.so"),
+        str(published) if published else "-",
         str(rounds),
         *map(str, SIZES),
     ]
     if cpu is not None and shutil.which("taskset"):
         cmd = ["taskset", "-c", str(cpu), *cmd]
     return [json.loads(line) for line in _run(cmd).splitlines() if line.strip()]
+
+
+def fetch_published(version: str) -> Path:
+    """Download a released wheel from PyPI and return its shared library."""
+    folder = BENCH_DIR / f"published-{version}"
+    lib = folder / "flashspec_asm_kernel" / "libflashspec_asm.so"
+    if lib.is_file():
+        return lib
+    folder.mkdir(parents=True, exist_ok=True)
+    _run(
+        [
+            sys.executable, "-m", "pip", "download", f"flashspec-asm-kernel=={version}",
+            "--no-deps", "--only-binary=:all:", "--dest", str(folder), "--quiet",
+        ]
+    )
+    wheels = sorted(folder.glob("*.whl"))
+    if len(wheels) != 1:
+        raise SystemExit(f"expected one wheel for {version} in {folder}, found {wheels}")
+    with zipfile.ZipFile(wheels[0]) as archive:
+        archive.extract("flashspec_asm_kernel/libflashspec_asm.so", folder)
+    return lib
 
 
 def _median_ns(fn: Any, repeats: int) -> float:
@@ -181,7 +205,14 @@ def main(argv: list[str] | None = None) -> Path:
     parser.add_argument("--rounds", type=int, default=101, help="interleaved rounds per size")
     parser.add_argument("--python-repeats", type=int, default=501)
     parser.add_argument("--out", type=Path, default=None, help="explicit output path")
+    parser.add_argument(
+        "--published",
+        default=None,
+        metavar="VERSION",
+        help="also time the dispatcher of this released wheel (downloaded from PyPI)",
+    )
     args = parser.parse_args(argv)
+    published_lib = fetch_published(args.published) if args.published else None
 
     record = {
         "schema": 1,
@@ -190,7 +221,8 @@ def main(argv: list[str] | None = None) -> Path:
         "sizes": list(SIZES),
         "size_notes": {str(k): v for k, v in SIZE_NOTES.items()},
         "platform": platform_record(args.cpu),
-        "kernels": run_c_driver(args.rounds, args.cpu),
+        "published_version": args.published,
+        "kernels": run_c_driver(args.rounds, args.cpu, published_lib),
         "python_callers": run_python_callers(args.python_repeats),
     }
     out = args.out or RESULTS / f"{record['date']}-{args.label}.json"
