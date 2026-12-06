@@ -1,5 +1,5 @@
 # FlashSpec-ASM — Build system
-# Targets: all, bench-native, test, bench, profile, clean
+# Targets: all, bench-native, bench-build, test, bench, profile, clean
 # Requires: nasm, cc (gcc or clang), python3
 #
 # Two build flavours share this Makefile:
@@ -47,7 +47,7 @@ STAMP    := build/cflags.stamp
 
 LIB      := libflashspec_asm.so
 
-.PHONY: all bench-native test bench profile clean FORCE
+.PHONY: all bench-native bench-build test bench profile clean FORCE
 
 all: $(LIB)
 
@@ -76,9 +76,31 @@ $(LIB): $(OBJ_ASM) $(OBJ_C)
 test:
 	python3 -m pytest tests/ -v --tb=short
 
-# The harness labels the C baseline as -march=native, so build it that way.
-bench: bench-native
-	python3 bench/bench_harness.py
+# Benchmark objects: each implementation in its own shared object, built from
+# the unmodified sources (see bench/bench_kernels.c). Never shipped.
+BENCH_DIR     := build/bench
+BENCH_CFLAGS  := -O3 -march=native -mtune=native -fPIC -I include/
+# Lets GCC reorder the float sum, which is what the AVX2 kernel does by hand.
+REASSOC_FLAGS := -fassociative-math -fno-signed-zeros -fno-trapping-math
+BENCH_LIBS    := $(BENCH_DIR)/strict.so $(BENCH_DIR)/reassoc.so
+
+$(BENCH_DIR)/:
+	mkdir -p $(BENCH_DIR)/
+
+$(BENCH_DIR)/strict.so: src/shim.c src/cpuid.c $(OBJ_ASM) $(HEADER) | $(BENCH_DIR)/
+	$(CC) $(BENCH_CFLAGS) $(LDFLAGS) -o $@ src/shim.c src/cpuid.c $(OBJ_ASM)
+
+$(BENCH_DIR)/reassoc.so: src/shim.c src/cpuid.c $(OBJ_ASM) $(HEADER) | $(BENCH_DIR)/
+	$(CC) $(BENCH_CFLAGS) $(REASSOC_FLAGS) $(LDFLAGS) -o $@ src/shim.c src/cpuid.c $(OBJ_ASM)
+
+$(BENCH_DIR)/bench_kernels: bench/bench_kernels.c | $(BENCH_DIR)/
+	$(CC) -O2 -Wall -Wextra -o $@ $< -ldl -lm
+
+bench-build: $(BENCH_LIBS) $(BENCH_DIR)/bench_kernels
+
+# Writes bench/results/<date>-<label>.json; see bench/run_bench.py --help.
+bench: all bench-build
+	python3 bench/run_bench.py
 
 profile:
 	python3 bench/profile_phase0.py

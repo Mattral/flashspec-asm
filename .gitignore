@@ -38,3 +38,6 @@ Thumbs.db
 # Wheel builds
 wheelhouse/
 cibuildwheel_*.log
+
+# CI benchmark output (artifact only)
+bench-out/
