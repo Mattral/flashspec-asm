@@ -2,7 +2,7 @@
 
 The bindings live in ``flashspec_asm_kernel/flashspec_asm.py`` (the package
 that ships on PyPI). This module re-exports them so code that puts
-``bindings/python`` on sys.path (e.g. bench/bench_harness.py) keeps working
+``bindings/python`` on sys.path keeps working
 with one copy of the loader instead of two diverging ones.
 
 Like the package, importing this raises ImportError if libflashspec_asm.so

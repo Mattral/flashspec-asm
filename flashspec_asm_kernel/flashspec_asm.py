@@ -106,11 +106,15 @@ def _setup_signatures(lib: ctypes.CDLL) -> None:
     lib.cpu_supports_avx512f.argtypes = []
 
     # void residual_dist(const float* p, const float* q, float* out, int64_t V)
+    # Pointers are passed as plain addresses (c_void_p). Building three
+    # ctypes.POINTER objects per call with ndarray.ctypes.data_as cost
+    # several microseconds, more than the kernel at small V. The C ABI is
+    # unchanged: a pointer is a pointer.
     lib.residual_dist.restype  = None
     lib.residual_dist.argtypes = [
-        ctypes.POINTER(ctypes.c_float),
-        ctypes.POINTER(ctypes.c_float),
-        ctypes.POINTER(ctypes.c_float),
+        ctypes.c_void_p,
+        ctypes.c_void_p,
+        ctypes.c_void_p,
         ctypes.c_int64,
     ]
 
@@ -193,8 +197,9 @@ def _prepare(
     return p, q, out, V
 
 
-def _ptr(a: np.ndarray):
-    return a.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
+def _addr(a: np.ndarray) -> int:
+    """Return the address of a validated, C-contiguous array's first element."""
+    return a.__array_interface__["data"][0]
 
 
 def residual_dist(
@@ -225,7 +230,7 @@ def residual_dist(
     ValueError : p/q not 1-D, different lengths or dtypes, or a bad ``out``.
     """
     p, q, out, V = _prepare(p, q, out)
-    _lib.residual_dist(_ptr(p), _ptr(q), _ptr(out), ctypes.c_int64(V))
+    _lib.residual_dist(_addr(p), _addr(q), _addr(out), V)
     return out
 
 
@@ -241,5 +246,5 @@ def residual_dist_c_baseline(
     validation and ValueError contract as ``residual_dist``.
     """
     p, q, out, V = _prepare(p, q, out)
-    _lib.residual_dist_c(_ptr(p), _ptr(q), _ptr(out), ctypes.c_int64(V))
+    _lib.residual_dist_c(_addr(p), _addr(q), _addr(out), V)
     return out
